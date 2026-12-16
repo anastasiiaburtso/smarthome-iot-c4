@@ -136,14 +136,12 @@ workspace "SmartHome IoT MS" "Модель C4 системи управлінн�
             // зв'язки показано на діаграмі контексту
             exclude relationship==push->owner
             exclude relationship==push->member
-            autoLayout lr 250 150
         }
 
         component api "Components" "Діаграма компонентів контейнера SmartHome API" {
             include *
             // зв'язок показано на діаграмі контейнерів
             exclude relationship==mobile->iot
-            autoLayout lr 200 120
         }
 
         dynamic shm "UC10" "Динамічна діаграма UC-10 «Отримати сповіщення про критичну подію»" {
@@ -155,7 +153,6 @@ workspace "SmartHome IoT MS" "Модель C4 системи управлінн�
             push -> mobile "Доставляє push-сповіщення мешканцю"
             worker -> security "Передає сигнал тривоги (режим «Охорона», охоронний датчик)"
             worker -> db "Записує інцидент зі статусами доставки й тривоги"
-            autoLayout lr
         }
 
         deployment shm prod "Deployment" "Діаграма розгортання, середовище Production" {
