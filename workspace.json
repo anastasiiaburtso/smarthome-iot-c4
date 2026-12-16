@@ -1,0 +1,1353 @@
+{
+  "configuration" : { },
+  "description" : "Модель C4 системи управління розумним будинком з елементами IoT (ЛР № 8)",
+  "documentation" : { },
+  "id" : 1,
+  "lastModifiedDate" : "2026-12-16T11:09:44Z",
+  "model" : {
+    "deploymentNodes" : [ {
+      "containerInstances" : [ {
+        "containerId" : "9",
+        "environment" : "Production",
+        "id" : "80",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "mobileInst"
+        },
+        "relationships" : [ {
+          "description" : "Викликає API з токеном доступу, отримує оновлення стану",
+          "destinationId" : "86",
+          "id" : "87",
+          "linkedRelationshipId" : "41",
+          "sourceId" : "80",
+          "technology" : "JSON/HTTPS, WSS"
+        }, {
+          "description" : "Надсилає запити до API й підтримує WebSocket-з'єднання",
+          "destinationId" : "85",
+          "id" : "97",
+          "sourceId" : "80",
+          "tags" : "Relationship",
+          "technology" : "HTTPS/WSS, порт 443"
+        } ],
+        "tags" : "Container Instance"
+      } ],
+      "environment" : "Production",
+      "id" : "79",
+      "instances" : "1",
+      "name" : "Смартфон мешканця",
+      "properties" : {
+        "structurizr.dsl.identifier" : "bf9fe72a-f8ff-4fee-a1d1-7a92b87d519e"
+      },
+      "tags" : "Element,Deployment Node",
+      "technology" : "iOS або Android"
+    }, {
+      "containerInstances" : [ {
+        "containerId" : "10",
+        "environment" : "Production",
+        "id" : "82",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "consoleInst"
+        },
+        "relationships" : [ {
+          "description" : "Запитує журнал подій",
+          "destinationId" : "86",
+          "id" : "88",
+          "linkedRelationshipId" : "42",
+          "sourceId" : "82",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Завантажує консоль і надсилає запити",
+          "destinationId" : "85",
+          "id" : "98",
+          "sourceId" : "82",
+          "tags" : "Relationship",
+          "technology" : "HTTPS, порт 443"
+        } ],
+        "tags" : "Container Instance"
+      } ],
+      "environment" : "Production",
+      "id" : "81",
+      "instances" : "1",
+      "name" : "ПК фахівця підтримки",
+      "properties" : {
+        "structurizr.dsl.identifier" : "53abef6a-4ef2-40cc-b6e3-c4ccf0bfd47e"
+      },
+      "tags" : "Element,Deployment Node",
+      "technology" : "Веб-браузер"
+    }, {
+      "children" : [ {
+        "containerInstances" : [ {
+          "containerId" : "11",
+          "environment" : "Production",
+          "id" : "86",
+          "instanceId" : 1,
+          "properties" : {
+            "structurizr.dsl.identifier" : "apiInst"
+          },
+          "relationships" : [ {
+            "description" : "Публікує критичні події",
+            "destinationId" : "89",
+            "id" : "90",
+            "linkedRelationshipId" : "47",
+            "sourceId" : "86",
+            "technology" : "AMQP"
+          }, {
+            "description" : "Читає й записує дані",
+            "destinationId" : "94",
+            "id" : "95",
+            "linkedRelationshipId" : "46",
+            "sourceId" : "86",
+            "technology" : "SQL/TCP, TLS"
+          } ],
+          "tags" : "Container Instance"
+        }, {
+          "containerId" : "25",
+          "environment" : "Production",
+          "id" : "89",
+          "instanceId" : 1,
+          "properties" : {
+            "structurizr.dsl.identifier" : "brokerInst"
+          },
+          "tags" : "Container Instance"
+        }, {
+          "containerId" : "26",
+          "environment" : "Production",
+          "id" : "91",
+          "instanceId" : 1,
+          "properties" : {
+            "structurizr.dsl.identifier" : "workerInst"
+          },
+          "relationships" : [ {
+            "description" : "Отримує критичні події",
+            "destinationId" : "89",
+            "id" : "92",
+            "linkedRelationshipId" : "48",
+            "sourceId" : "91",
+            "technology" : "AMQP"
+          }, {
+            "description" : "Записує інцидент із результатом доставки",
+            "destinationId" : "94",
+            "id" : "96",
+            "linkedRelationshipId" : "51",
+            "sourceId" : "91",
+            "technology" : "SQL/TCP, TLS"
+          } ],
+          "tags" : "Container Instance"
+        } ],
+        "environment" : "Production",
+        "id" : "84",
+        "infrastructureNodes" : [ {
+          "description" : "Завершує TLS 1.2+, роздає статичні файли консолі, маршрутизує /api, /ws і webhook",
+          "environment" : "Production",
+          "id" : "85",
+          "name" : "Зворотний проксі",
+          "properties" : {
+            "structurizr.dsl.identifier" : "proxy"
+          },
+          "relationships" : [ {
+            "description" : "Передає запити до API",
+            "destinationId" : "86",
+            "id" : "99",
+            "sourceId" : "85",
+            "tags" : "Relationship",
+            "technology" : "HTTP, порт 3000"
+          } ],
+          "tags" : "Element,Infrastructure Node",
+          "technology" : "nginx"
+        } ],
+        "instances" : "1",
+        "name" : "Сервер застосунків",
+        "properties" : {
+          "structurizr.dsl.identifier" : "2821803f-b977-4722-867f-3c3825cd3af4"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Amazon EC2, Ubuntu Server 24.04 LTS, Docker Engine"
+      }, {
+        "containerInstances" : [ {
+          "containerId" : "24",
+          "environment" : "Production",
+          "id" : "94",
+          "instanceId" : 1,
+          "properties" : {
+            "structurizr.dsl.identifier" : "dbInst"
+          },
+          "tags" : "Container Instance"
+        } ],
+        "environment" : "Production",
+        "id" : "93",
+        "instances" : "1",
+        "name" : "Керована СКБД",
+        "properties" : {
+          "structurizr.dsl.identifier" : "fda4d5e1-2c3d-4e23-b9d0-811477eae861"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Amazon RDS for MySQL 8.0, Multi-AZ"
+      } ],
+      "environment" : "Production",
+      "id" : "83",
+      "instances" : "1",
+      "name" : "Amazon Web Services",
+      "properties" : {
+        "structurizr.dsl.identifier" : "7445755d-d6c2-4d7c-b1ba-0794fced62ce"
+      },
+      "tags" : "Element,Deployment Node",
+      "technology" : "Регіон eu-central-1 (Франкфурт)"
+    } ],
+    "people" : [ {
+      "description" : "Керує пристроями, сценаріями, режимом будинку й гостьовим доступом; отримує сповіщення",
+      "id" : "1",
+      "name" : "Власник будинку",
+      "properties" : {
+        "structurizr.dsl.identifier" : "owner"
+      },
+      "relationships" : [ {
+        "description" : "Керує пристроями, режимом, сценаріями й гостьовим доступом; переглядає журнал",
+        "destinationId" : "8",
+        "id" : "27",
+        "sourceId" : "1",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Керує будинком і пристроями",
+        "destinationId" : "9",
+        "id" : "37",
+        "sourceId" : "1",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Керує дозволеними пристроями; отримує сповіщення про критичні події",
+      "id" : "2",
+      "name" : "Член сім'ї",
+      "properties" : {
+        "structurizr.dsl.identifier" : "member"
+      },
+      "relationships" : [ {
+        "description" : "Переглядає стан і керує дозволеними пристроями",
+        "destinationId" : "8",
+        "id" : "28",
+        "sourceId" : "2",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Керує дозволеними пристроями",
+        "destinationId" : "9",
+        "id" : "38",
+        "sourceId" : "2",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Тимчасово керує визначеними власником пристроями",
+      "id" : "3",
+      "name" : "Гість",
+      "properties" : {
+        "structurizr.dsl.identifier" : "guest"
+      },
+      "relationships" : [ {
+        "description" : "Керує дозволеними пристроями протягом періоду доступу",
+        "destinationId" : "8",
+        "id" : "29",
+        "sourceId" : "3",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Керує дозволеними пристроями",
+        "destinationId" : "9",
+        "id" : "39",
+        "sourceId" : "3",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Аналізує журнал подій для діагностики несправностей",
+      "id" : "4",
+      "name" : "Фахівець служби підтримки",
+      "properties" : {
+        "structurizr.dsl.identifier" : "support"
+      },
+      "relationships" : [ {
+        "description" : "Переглядає журнал подій для діагностики",
+        "destinationId" : "8",
+        "id" : "30",
+        "sourceId" : "4",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Переглядає журнал подій",
+        "destinationId" : "10",
+        "id" : "40",
+        "sourceId" : "4",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      } ],
+      "tags" : "Element,Person"
+    } ],
+    "softwareSystems" : [ {
+      "description" : "Виконує команди пристроїв, реєструє пристрої, передає стан пристроїв і сигнали датчиків, надає відеопотоки (ES-01)",
+      "documentation" : { },
+      "id" : "5",
+      "name" : "Хмарна IoT-платформа виробників",
+      "properties" : {
+        "structurizr.dsl.identifier" : "iot"
+      },
+      "relationships" : [ {
+        "description" : "Передає стан пристроїв і сигнали датчиків",
+        "destinationId" : "8",
+        "id" : "32",
+        "sourceId" : "5",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Передає стан пристроїв і сигнали датчиків",
+        "destinationId" : "11",
+        "id" : "45",
+        "sourceId" : "5",
+        "tags" : "Relationship",
+        "technology" : "JSON/HTTPS (webhook)"
+      }, {
+        "description" : "Передає стан і сигнали датчиків",
+        "destinationId" : "22",
+        "id" : "76",
+        "sourceId" : "5",
+        "tags" : "Relationship",
+        "technology" : "JSON/HTTPS (webhook)"
+      } ],
+      "tags" : "Element,Software System,External"
+    }, {
+      "description" : "Доставляє push-сповіщення на мобільні пристрої мешканців і повертає статус доставки (ES-02)",
+      "documentation" : { },
+      "id" : "6",
+      "name" : "Служба push-сповіщень",
+      "properties" : {
+        "structurizr.dsl.identifier" : "push"
+      },
+      "relationships" : [ {
+        "description" : "Доставляє push-сповіщення",
+        "destinationId" : "1",
+        "id" : "34",
+        "sourceId" : "6",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Доставляє push-сповіщення",
+        "destinationId" : "2",
+        "id" : "35",
+        "sourceId" : "6",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Доставляє push-сповіщення",
+        "destinationId" : "9",
+        "id" : "52",
+        "sourceId" : "6",
+        "tags" : "Relationship",
+        "technology" : "APNs / FCM"
+      } ],
+      "tags" : "Element,Software System,External"
+    }, {
+      "description" : "Приймає сигнал тривоги в режимі «Охорона» й підтверджує прийом (ES-03)",
+      "documentation" : { },
+      "id" : "7",
+      "name" : "Система моніторингу охоронної компанії",
+      "properties" : {
+        "structurizr.dsl.identifier" : "security"
+      },
+      "tags" : "Element,Software System,External"
+    }, {
+      "containers" : [ {
+        "description" : "Стан і керування пристроями, режим, сценарії, гостьовий доступ, журнал; приймає push-сповіщення",
+        "documentation" : { },
+        "id" : "9",
+        "name" : "Мобільний застосунок",
+        "properties" : {
+          "structurizr.dsl.identifier" : "mobile"
+        },
+        "relationships" : [ {
+          "description" : "Викликає API з токеном доступу, отримує оновлення стану",
+          "destinationId" : "11",
+          "id" : "41",
+          "sourceId" : "9",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS, WSS"
+        }, {
+          "description" : "Відтворює відеопотік камери за посиланням від API",
+          "destinationId" : "5",
+          "id" : "43",
+          "sourceId" : "9",
+          "tags" : "Relationship",
+          "technology" : "HLS/HTTPS"
+        }, {
+          "description" : "Надсилає запити з токеном доступу",
+          "destinationId" : "12",
+          "id" : "53",
+          "sourceId" : "9",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS, WSS"
+        } ],
+        "tags" : "Element,Container,Mobile",
+        "technology" : "TypeScript, React Native"
+      }, {
+        "description" : "Перегляд і фільтрація журналу подій будинків",
+        "documentation" : { },
+        "id" : "10",
+        "name" : "Консоль служби підтримки",
+        "properties" : {
+          "structurizr.dsl.identifier" : "console"
+        },
+        "relationships" : [ {
+          "description" : "Запитує журнал подій",
+          "destinationId" : "11",
+          "id" : "42",
+          "sourceId" : "10",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Надсилає запити журналу",
+          "destinationId" : "12",
+          "id" : "54",
+          "sourceId" : "10",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS"
+        } ],
+        "tags" : "Element,Container,Browser",
+        "technology" : "TypeScript, React (SPA)"
+      }, {
+        "components" : [ {
+          "description" : "Перевіряє JWT-токен і роль у кожному запиті; вхід за email і паролем (UC-01, QR-03)",
+          "documentation" : { },
+          "group" : "Шар представлення",
+          "id" : "12",
+          "name" : "Фільтр автентифікації",
+          "properties" : {
+            "structurizr.dsl.identifier" : "authFilter"
+          },
+          "relationships" : [ {
+            "description" : "Автентифікує користувача",
+            "destinationId" : "16",
+            "id" : "55",
+            "sourceId" : "12",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Передає запит",
+            "destinationId" : "13",
+            "id" : "56",
+            "sourceId" : "12",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Передає запит",
+            "destinationId" : "14",
+            "id" : "57",
+            "sourceId" : "12",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Передає запит",
+            "destinationId" : "15",
+            "id" : "58",
+            "sourceId" : "12",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "NestJS Guard, Passport JWT"
+        }, {
+          "description" : "Стан пристроїв, команди, відеопотік, підключення пристрою; надсилає оновлення стану (UC-02...UC-04, UC-07)",
+          "documentation" : { },
+          "group" : "Шар представлення",
+          "id" : "13",
+          "name" : "Контролер пристроїв",
+          "properties" : {
+            "structurizr.dsl.identifier" : "deviceCtl"
+          },
+          "relationships" : [ {
+            "description" : "Викликає сценарій прецедента",
+            "destinationId" : "17",
+            "id" : "59",
+            "sourceId" : "13",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "NestJS controller, WebSocket gateway"
+        }, {
+          "description" : "Режим будинку, сценарії, гостьовий доступ (UC-06, UC-08, UC-09)",
+          "documentation" : { },
+          "group" : "Шар представлення",
+          "id" : "14",
+          "name" : "Контролер будинку",
+          "properties" : {
+            "structurizr.dsl.identifier" : "homeCtl"
+          },
+          "relationships" : [ {
+            "description" : "Змінює режим, зберігає сценарій",
+            "destinationId" : "18",
+            "id" : "60",
+            "sourceId" : "14",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Надає гостьовий доступ",
+            "destinationId" : "16",
+            "id" : "61",
+            "sourceId" : "14",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "NestJS controller"
+        }, {
+          "description" : "Журнал подій та історія енергоспоживання (UC-12, UC-13)",
+          "documentation" : { },
+          "group" : "Шар представлення",
+          "id" : "15",
+          "name" : "Контролер журналу",
+          "properties" : {
+            "structurizr.dsl.identifier" : "logCtl"
+          },
+          "relationships" : [ {
+            "description" : "Запитує журнал і звіт",
+            "destinationId" : "20",
+            "id" : "62",
+            "sourceId" : "15",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "NestJS controller"
+        }, {
+          "description" : "Автентифікація, перевірка права керування пристроєм, гостьовий доступ (UC-01, UC-05, UC-09)",
+          "documentation" : { },
+          "group" : "Шар застосунку й домену",
+          "id" : "16",
+          "name" : "Сервіс доступу",
+          "properties" : {
+            "structurizr.dsl.identifier" : "accessSvc"
+          },
+          "relationships" : [ {
+            "description" : "Читає облікові записи й дозволи",
+            "destinationId" : "21",
+            "id" : "69",
+            "sourceId" : "16",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "TypeScript-модуль"
+        }, {
+          "description" : "Сценарій виконання команди, оновлення стану, підключення пристрою (UC-02, UC-04, UC-07)",
+          "documentation" : { },
+          "group" : "Шар застосунку й домену",
+          "id" : "17",
+          "name" : "Керування пристроями",
+          "properties" : {
+            "structurizr.dsl.identifier" : "deviceMgr"
+          },
+          "relationships" : [ {
+            "description" : "Перевіряє право керування (UC-05)",
+            "destinationId" : "16",
+            "id" : "63",
+            "sourceId" : "17",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Читає й зберігає пристрої та показання",
+            "destinationId" : "21",
+            "id" : "64",
+            "sourceId" : "17",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Передає команду пристрою",
+            "destinationId" : "22",
+            "id" : "65",
+            "sourceId" : "17",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Реєструє команду",
+            "destinationId" : "20",
+            "id" : "66",
+            "sourceId" : "17",
+            "tags" : "Relationship,Async"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "TypeScript-модуль"
+        }, {
+          "description" : "Зміна режиму, перевірка й запуск сценаріїв за розкладом або подією (UC-06, UC-08)",
+          "documentation" : { },
+          "group" : "Шар застосунку й домену",
+          "id" : "18",
+          "name" : "Сервіс будинку й сценаріїв",
+          "properties" : {
+            "structurizr.dsl.identifier" : "homeSvc"
+          },
+          "relationships" : [ {
+            "description" : "Виконує дії сценарію",
+            "destinationId" : "17",
+            "id" : "67",
+            "sourceId" : "18",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Зберігає режим і сценарії",
+            "destinationId" : "21",
+            "id" : "68",
+            "sourceId" : "18",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "TypeScript-модуль, планувальник"
+        }, {
+          "description" : "Класифікує сигнал датчика, звіряє з режимом, визначає адресатів (UC-10)",
+          "documentation" : { },
+          "group" : "Шар застосунку й домену",
+          "id" : "19",
+          "name" : "Обробник подій безпеки",
+          "properties" : {
+            "structurizr.dsl.identifier" : "securityHandler"
+          },
+          "relationships" : [ {
+            "description" : "Читає пристрій і будинок, зберігає стан",
+            "destinationId" : "21",
+            "id" : "70",
+            "sourceId" : "19",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Передає подію-тригер сценарію",
+            "destinationId" : "18",
+            "id" : "71",
+            "sourceId" : "19",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Передає подію для сповіщення",
+            "destinationId" : "23",
+            "id" : "72",
+            "sourceId" : "19",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "TypeScript-модуль"
+        }, {
+          "description" : "Реєструє команди й події, формує журнал і звіт енергоспоживання (UC-04, UC-12, UC-13)",
+          "documentation" : { },
+          "group" : "Шар застосунку й домену",
+          "id" : "20",
+          "name" : "Сервіс журналу",
+          "properties" : {
+            "structurizr.dsl.identifier" : "journalSvc"
+          },
+          "relationships" : [ {
+            "description" : "Зберігає й читає записи журналу",
+            "destinationId" : "21",
+            "id" : "73",
+            "sourceId" : "20",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "TypeScript-модуль"
+        }, {
+          "description" : "Реалізують ІРепозиторійПристроїв, ІРепозиторійЖурналу та репозиторії користувачів, будинків і сценаріїв (патерн Repository)",
+          "documentation" : { },
+          "group" : "Шар інфраструктури",
+          "id" : "21",
+          "name" : "Репозиторії MySQL",
+          "properties" : {
+            "structurizr.dsl.identifier" : "repos"
+          },
+          "relationships" : [ {
+            "description" : "Читає й записує дані",
+            "destinationId" : "24",
+            "id" : "77",
+            "sourceId" : "21",
+            "tags" : "Relationship",
+            "technology" : "SQL/TCP, TLS"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "TypeORM"
+        }, {
+          "description" : "Реалізує ІПлатформаIoT: передає команди й реєстрацію; приймає сигнали датчиків (патерн Adapter)",
+          "documentation" : { },
+          "group" : "Шар інфраструктури",
+          "id" : "22",
+          "name" : "Адаптер платформи IoT",
+          "properties" : {
+            "structurizr.dsl.identifier" : "iotAdapter"
+          },
+          "relationships" : [ {
+            "description" : "Передає сигнал датчика",
+            "destinationId" : "19",
+            "id" : "74",
+            "sourceId" : "22",
+            "tags" : "Relationship,Async"
+          }, {
+            "description" : "Передає команди й реєстрацію",
+            "destinationId" : "5",
+            "id" : "75",
+            "sourceId" : "22",
+            "tags" : "Relationship",
+            "technology" : "JSON/HTTPS (REST)"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "TypeScript, HTTP-клієнт, webhook"
+        }, {
+          "description" : "Реалізує ІСповіщення: публікує подію «критична подія» в брокер (патерн Adapter)",
+          "documentation" : { },
+          "group" : "Шар інфраструктури",
+          "id" : "23",
+          "name" : "Адаптер сповіщень",
+          "properties" : {
+            "structurizr.dsl.identifier" : "pushAdapter"
+          },
+          "relationships" : [ {
+            "description" : "Публікує подію",
+            "destinationId" : "25",
+            "id" : "78",
+            "sourceId" : "23",
+            "tags" : "Relationship,Async",
+            "technology" : "AMQP"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "TypeScript, amqplib"
+        } ],
+        "description" : "Логіка прецедентів: автентифікація, права доступу, керування пристроями, режими, сценарії, обробка сигналів датчиків, журнал",
+        "documentation" : { },
+        "id" : "11",
+        "name" : "SmartHome API",
+        "properties" : {
+          "structurizr.dsl.identifier" : "api"
+        },
+        "relationships" : [ {
+          "description" : "Передає команди й реєструє пристрої",
+          "destinationId" : "5",
+          "id" : "44",
+          "sourceId" : "11",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS (REST)"
+        }, {
+          "description" : "Читає й записує дані",
+          "destinationId" : "24",
+          "id" : "46",
+          "sourceId" : "11",
+          "tags" : "Relationship",
+          "technology" : "SQL/TCP, TLS"
+        }, {
+          "description" : "Публікує критичні події",
+          "destinationId" : "25",
+          "id" : "47",
+          "sourceId" : "11",
+          "tags" : "Relationship,Async",
+          "technology" : "AMQP"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "TypeScript, Node.js, NestJS"
+      }, {
+        "description" : "Таблиці ЛР № 4: user, owner, family_member, guest, home, device, device_permission, device_telemetry, scenario, scenario_action, event_log",
+        "documentation" : { },
+        "id" : "24",
+        "name" : "База даних smarthome_iot",
+        "properties" : {
+          "structurizr.dsl.identifier" : "db"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "MySQL 8"
+      }, {
+        "description" : "Черга «критичні події» з підтвердженням обробки й повторною доставкою",
+        "documentation" : { },
+        "id" : "25",
+        "name" : "Брокер подій",
+        "properties" : {
+          "structurizr.dsl.identifier" : "broker"
+        },
+        "tags" : "Element,Container,Queue",
+        "technology" : "RabbitMQ"
+      }, {
+        "description" : "Надсилає push-сповіщення з одним повтором, передає тривогу охоронній компанії, записує інцидент",
+        "documentation" : { },
+        "id" : "26",
+        "name" : "Обробник сповіщень",
+        "properties" : {
+          "structurizr.dsl.identifier" : "worker"
+        },
+        "relationships" : [ {
+          "description" : "Отримує критичні події",
+          "destinationId" : "25",
+          "id" : "48",
+          "sourceId" : "26",
+          "tags" : "Relationship,Async",
+          "technology" : "AMQP"
+        }, {
+          "description" : "Надсилає сповіщення й перевіряє статус доставки",
+          "destinationId" : "6",
+          "id" : "49",
+          "sourceId" : "26",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Передає сигнал тривоги",
+          "destinationId" : "7",
+          "id" : "50",
+          "sourceId" : "26",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Записує інцидент із результатом доставки",
+          "destinationId" : "24",
+          "id" : "51",
+          "sourceId" : "26",
+          "tags" : "Relationship",
+          "technology" : "SQL/TCP, TLS"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "TypeScript, Node.js (фоновий процес)"
+      } ],
+      "description" : "Єдина точка керування IoT-пристроями будинку, сценарії автоматизації, гостьовий доступ, реагування на критичні події й журнал подій",
+      "documentation" : { },
+      "id" : "8",
+      "name" : "SmartHome IoT MS",
+      "properties" : {
+        "structurizr.dsl.identifier" : "shm"
+      },
+      "relationships" : [ {
+        "description" : "Передає команди пристроям і реєструє нові пристрої",
+        "destinationId" : "5",
+        "id" : "31",
+        "sourceId" : "8",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Надсилає сповіщення про критичні події",
+        "destinationId" : "6",
+        "id" : "33",
+        "sourceId" : "8",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Передає сигнал тривоги в режимі «Охорона»",
+        "destinationId" : "7",
+        "id" : "36",
+        "sourceId" : "8",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Software System"
+    } ]
+  },
+  "name" : "SmartHome IoT MS",
+  "properties" : {
+    "structurizr.inspection.error" : "41",
+    "structurizr.dsl" : "d29ya3NwYWNlICJTbWFydEhvbWUgSW9UIE1TIiAi0JzQvtC00LXQu9GMIEM0INGB0LjRgdGC0LXQvNC4INGD0L/RgNCw0LLQu9GW0L3QvdGPINGA0L7Qt9GD0LzQvdC40Lwg0LHRg9C00LjQvdC60L7QvCDQtyDQtdC70LXQvNC10L3RgtCw0LzQuCBJb1QgKNCb0KAg4oSWIDgpIiB7CgogICAgIWltcGxpZWRSZWxhdGlvbnNoaXBzIGZhbHNlCgogICAgbW9kZWwgewogICAgICAgIC8vINCe0YHQvtCx0LggLSDQvtGB0L3QvtCy0L3RliDQsNC60YLQvtGA0Lgg0JvQoCDihJYgNgogICAgICAgIG93bmVyID0gcGVyc29uICLQktC70LDRgdC90LjQuiDQsdGD0LTQuNC90LrRgyIgItCa0LXRgNGD0ZQg0L/RgNC40YHRgtGA0L7Rj9C80LgsINGB0YbQtdC90LDRgNGW0Y/QvNC4LCDRgNC10LbQuNC80L7QvCDQsdGD0LTQuNC90LrRgyDQuSDQs9C+0YHRgtGM0L7QstC40Lwg0LTQvtGB0YLRg9C/0L7QvDsg0L7RgtGA0LjQvNGD0ZQg0YHQv9C+0LLRltGJ0LXQvdC90Y8iCiAgICAgICAgbWVtYmVyID0gcGVyc29uICLQp9C70LXQvSDRgdGW0Lwn0ZciICLQmtC10YDRg9GUINC00L7Qt9Cy0L7Qu9C10L3QuNC80Lgg0L/RgNC40YHRgtGA0L7Rj9C80Lg7INC+0YLRgNC40LzRg9GUINGB0L/QvtCy0ZbRidC10L3QvdGPINC/0YDQviDQutGA0LjRgtC40YfQvdGWINC/0L7QtNGW0ZciCiAgICAgICAgZ3Vlc3QgPSBwZXJzb24gItCT0ZbRgdGC0YwiICLQotC40LzRh9Cw0YHQvtCy0L4g0LrQtdGA0YPRlCDQstC40LfQvdCw0YfQtdC90LjQvNC4INCy0LvQsNGB0L3QuNC60L7QvCDQv9GA0LjRgdGC0YDQvtGP0LzQuCIKICAgICAgICBzdXBwb3J0ID0gcGVyc29uICLQpNCw0YXRltCy0LXRhtGMINGB0LvRg9C20LHQuCDQv9GW0LTRgtGA0LjQvNC60LgiICLQkNC90LDQu9GW0LfRg9GUINC20YPRgNC90LDQuyDQv9C+0LTRltC5INC00LvRjyDQtNGW0LDQs9C90L7RgdGC0LjQutC4INC90LXRgdC/0YDQsNCy0L3QvtGB0YLQtdC5IgoKICAgICAgICAvLyDQl9C+0LLQvdGW0YjQvdGWINGB0LjRgdGC0LXQvNC4IC0g0LTRgNGD0LPQvtGA0Y/QtNC90ZYg0LDQutGC0L7RgNC4INCb0KAg4oSWIDYgKEVTLTAxLi4uRVMtMDMpCiAgICAgICAgaW90ID0gc29mdHdhcmVTeXN0ZW0gItCl0LzQsNGA0L3QsCBJb1Qt0L/Qu9Cw0YLRhNC+0YDQvNCwINCy0LjRgNC+0LHQvdC40LrRltCyIiAi0JLQuNC60L7QvdGD0ZQg0LrQvtC80LDQvdC00Lgg0L/RgNC40YHRgtGA0L7Rl9CyLCDRgNC10ZTRgdGC0YDRg9GUINC/0YDQuNGB0YLRgNC+0ZcsINC/0LXRgNC10LTQsNGUINGB0YLQsNC9INC/0YDQuNGB0YLRgNC+0ZfQsiDRliDRgdC40LPQvdCw0LvQuCDQtNCw0YLRh9C40LrRltCyLCDQvdCw0LTQsNGUINCy0ZbQtNC10L7Qv9C+0YLQvtC60LggKEVTLTAxKSIgIkV4dGVybmFsIgogICAgICAgIHB1c2ggPSBzb2Z0d2FyZVN5c3RlbSAi0KHQu9GD0LbQsdCwIHB1c2gt0YHQv9C+0LLRltGJ0LXQvdGMIiAi0JTQvtGB0YLQsNCy0LvRj9GUIHB1c2gt0YHQv9C+0LLRltGJ0LXQvdC90Y8g0L3QsCDQvNC+0LHRltC70YzQvdGWINC/0YDQuNGB0YLRgNC+0Zcg0LzQtdGI0LrQsNC90YbRltCyINGWINC/0L7QstC10YDRgtCw0ZQg0YHRgtCw0YLRg9GBINC00L7RgdGC0LDQstC60LggKEVTLTAyKSIgIkV4dGVybmFsIgogICAgICAgIHNlY3VyaXR5ID0gc29mdHdhcmVTeXN0ZW0gItCh0LjRgdGC0LXQvNCwINC80L7QvdGW0YLQvtGA0LjQvdCz0YMg0L7RhdC+0YDQvtC90L3QvtGXINC60L7QvNC/0LDQvdGW0ZciICLQn9GA0LjQudC80LDRlCDRgdC40LPQvdCw0Lsg0YLRgNC40LLQvtCz0Lgg0LIg0YDQtdC20LjQvNGWIMKr0J7RhdC+0YDQvtC90LDCuyDQuSDQv9GW0LTRgtCy0LXRgNC00LbRg9GUINC/0YDQuNC50L7QvCAoRVMtMDMpIiAiRXh0ZXJuYWwiCgogICAgICAgIHNobSA9IHNvZnR3YXJlU3lzdGVtICJTbWFydEhvbWUgSW9UIE1TIiAi0ITQtNC40L3QsCDRgtC+0YfQutCwINC60LXRgNGD0LLQsNC90L3RjyBJb1Qt0L/RgNC40YHRgtGA0L7Rj9C80Lgg0LHRg9C00LjQvdC60YMsINGB0YbQtdC90LDRgNGW0Zcg0LDQstGC0L7QvNCw0YLQuNC30LDRhtGW0ZcsINCz0L7RgdGC0YzQvtCy0LjQuSDQtNC+0YHRgtGD0L8sINGA0LXQsNCz0YPQstCw0L3QvdGPINC90LAg0LrRgNC40YLQuNGH0L3RliDQv9C+0LTRltGXINC5INC20YPRgNC90LDQuyDQv9C+0LTRltC5IiB7CiAgICAgICAgICAgIG1vYmlsZSA9IGNvbnRhaW5lciAi0JzQvtCx0ZbQu9GM0L3QuNC5INC30LDRgdGC0L7RgdGD0L3QvtC6IiAi0KHRgtCw0L0g0ZYg0LrQtdGA0YPQstCw0L3QvdGPINC/0YDQuNGB0YLRgNC+0Y/QvNC4LCDRgNC10LbQuNC8LCDRgdGG0LXQvdCw0YDRltGXLCDQs9C+0YHRgtGM0L7QstC40Lkg0LTQvtGB0YLRg9C/LCDQttGD0YDQvdCw0Ls7INC/0YDQuNC50LzQsNGUIHB1c2gt0YHQv9C+0LLRltGJ0LXQvdC90Y8iICJUeXBlU2NyaXB0LCBSZWFjdCBOYXRpdmUiICJNb2JpbGUiCiAgICAgICAgICAgIGNvbnNvbGUgPSBjb250YWluZXIgItCa0L7QvdGB0L7Qu9GMINGB0LvRg9C20LHQuCDQv9GW0LTRgtGA0LjQvNC60LgiICLQn9C10YDQtdCz0LvRj9C0INGWINGE0ZbQu9GM0YLRgNCw0YbRltGPINC20YPRgNC90LDQu9GDINC/0L7QtNGW0Lkg0LHRg9C00LjQvdC60ZbQsiIgIlR5cGVTY3JpcHQsIFJlYWN0IChTUEEpIiAiQnJvd3NlciIKICAgICAgICAgICAgYXBpID0gY29udGFpbmVyICJTbWFydEhvbWUgQVBJIiAi0JvQvtCz0ZbQutCwINC/0YDQtdGG0LXQtNC10L3RgtGW0LI6INCw0LLRgtC10L3RgtC40YTRltC60LDRhtGW0Y8sINC/0YDQsNCy0LAg0LTQvtGB0YLRg9C/0YMsINC60LXRgNGD0LLQsNC90L3RjyDQv9GA0LjRgdGC0YDQvtGP0LzQuCwg0YDQtdC20LjQvNC4LCDRgdGG0LXQvdCw0YDRltGXLCDQvtCx0YDQvtCx0LrQsCDRgdC40LPQvdCw0LvRltCyINC00LDRgtGH0LjQutGW0LIsINC20YPRgNC90LDQuyIgIlR5cGVTY3JpcHQsIE5vZGUuanMsIE5lc3RKUyIgewogICAgICAgICAgICAgICAgZ3JvdXAgItCo0LDRgCDQv9GA0LXQtNGB0YLQsNCy0LvQtdC90L3RjyIgewogICAgICAgICAgICAgICAgICAgIGF1dGhGaWx0ZXIgPSBjb21wb25lbnQgItCk0ZbQu9GM0YLRgCDQsNCy0YLQtdC90YLQuNGE0ZbQutCw0YbRltGXIiAi0J/QtdGA0LXQstGW0YDRj9GUIEpXVC3RgtC+0LrQtdC9INGWINGA0L7Qu9GMINGDINC60L7QttC90L7QvNGDINC30LDQv9C40YLRljsg0LLRhdGW0LQg0LfQsCBlbWFpbCDRliDQv9Cw0YDQvtC70LXQvCAoVUMtMDEsIFFSLTAzKSIgIk5lc3RKUyBHdWFyZCwgUGFzc3BvcnQgSldUIgogICAgICAgICAgICAgICAgICAgIGRldmljZUN0bCA9IGNvbXBvbmVudCAi0JrQvtC90YLRgNC+0LvQtdGAINC/0YDQuNGB0YLRgNC+0ZfQsiIgItCh0YLQsNC9INC/0YDQuNGB0YLRgNC+0ZfQsiwg0LrQvtC80LDQvdC00LgsINCy0ZbQtNC10L7Qv9C+0YLRltC6LCDQv9GW0LTQutC70Y7Rh9C10L3QvdGPINC/0YDQuNGB0YLRgNC+0Y47INC90LDQtNGB0LjQu9Cw0ZQg0L7QvdC+0LLQu9C10L3QvdGPINGB0YLQsNC90YMgKFVDLTAyLi4uVUMtMDQsIFVDLTA3KSIgIk5lc3RKUyBjb250cm9sbGVyLCBXZWJTb2NrZXQgZ2F0ZXdheSIKICAgICAgICAgICAgICAgICAgICBob21lQ3RsID0gY29tcG9uZW50ICLQmtC+0L3RgtGA0L7Qu9C10YAg0LHRg9C00LjQvdC60YMiICLQoNC10LbQuNC8INCx0YPQtNC40L3QutGDLCDRgdGG0LXQvdCw0YDRltGXLCDQs9C+0YHRgtGM0L7QstC40Lkg0LTQvtGB0YLRg9C/IChVQy0wNiwgVUMtMDgsIFVDLTA5KSIgIk5lc3RKUyBjb250cm9sbGVyIgogICAgICAgICAgICAgICAgICAgIGxvZ0N0bCA9IGNvbXBvbmVudCAi0JrQvtC90YLRgNC+0LvQtdGAINC20YPRgNC90LDQu9GDIiAi0JbRg9GA0L3QsNC7INC/0L7QtNGW0Lkg0YLQsCDRltGB0YLQvtGA0ZbRjyDQtdC90LXRgNCz0L7RgdC/0L7QttC40LLQsNC90L3RjyAoVUMtMTIsIFVDLTEzKSIgIk5lc3RKUyBjb250cm9sbGVyIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgZ3JvdXAgItCo0LDRgCDQt9Cw0YHRgtC+0YHRg9C90LrRgyDQuSDQtNC+0LzQtdC90YMiIHsKICAgICAgICAgICAgICAgICAgICBhY2Nlc3NTdmMgPSBjb21wb25lbnQgItCh0LXRgNCy0ZbRgSDQtNC+0YHRgtGD0L/RgyIgItCQ0LLRgtC10L3RgtC40YTRltC60LDRhtGW0Y8sINC/0LXRgNC10LLRltGA0LrQsCDQv9GA0LDQstCwINC60LXRgNGD0LLQsNC90L3RjyDQv9GA0LjRgdGC0YDQvtGU0LwsINCz0L7RgdGC0YzQvtCy0LjQuSDQtNC+0YHRgtGD0L8gKFVDLTAxLCBVQy0wNSwgVUMtMDkpIiAiVHlwZVNjcmlwdC3QvNC+0LTRg9C70YwiCiAgICAgICAgICAgICAgICAgICAgZGV2aWNlTWdyID0gY29tcG9uZW50ICLQmtC10YDRg9Cy0LDQvdC90Y8g0L/RgNC40YHRgtGA0L7Rj9C80LgiICLQodGG0LXQvdCw0YDRltC5INCy0LjQutC+0L3QsNC90L3RjyDQutC+0LzQsNC90LTQuCwg0L7QvdC+0LLQu9C10L3QvdGPINGB0YLQsNC90YMsINC/0ZbQtNC60LvRjtGH0LXQvdC90Y8g0L/RgNC40YHRgtGA0L7RjiAoVUMtMDIsIFVDLTA0LCBVQy0wNykiICJUeXBlU2NyaXB0LdC80L7QtNGD0LvRjCIKICAgICAgICAgICAgICAgICAgICBob21lU3ZjID0gY29tcG9uZW50ICLQodC10YDQstGW0YEg0LHRg9C00LjQvdC60YMg0Lkg0YHRhtC10L3QsNGA0ZbRl9CyIiAi0JfQvNGW0L3QsCDRgNC10LbQuNC80YMsINC/0LXRgNC10LLRltGA0LrQsCDQuSDQt9Cw0L/Rg9GB0Log0YHRhtC10L3QsNGA0ZbRl9CyINC30LAg0YDQvtC30LrQu9Cw0LTQvtC8INCw0LHQviDQv9C+0LTRltGU0Y4gKFVDLTA2LCBVQy0wOCkiICJUeXBlU2NyaXB0LdC80L7QtNGD0LvRjCwg0L/Qu9Cw0L3Rg9Cy0LDQu9GM0L3QuNC6IgogICAgICAgICAgICAgICAgICAgIHNlY3VyaXR5SGFuZGxlciA9IGNvbXBvbmVudCAi0J7QsdGA0L7QsdC90LjQuiDQv9C+0LTRltC5INCx0LXQt9C/0LXQutC4IiAi0JrQu9Cw0YHQuNGE0ZbQutGD0ZQg0YHQuNCz0L3QsNC7INC00LDRgtGH0LjQutCwLCDQt9Cy0ZbRgNGP0ZQg0Lcg0YDQtdC20LjQvNC+0LwsINCy0LjQt9C90LDRh9Cw0ZQg0LDQtNGA0LXRgdCw0YLRltCyIChVQy0xMCkiICJUeXBlU2NyaXB0LdC80L7QtNGD0LvRjCIKICAgICAgICAgICAgICAgICAgICBqb3VybmFsU3ZjID0gY29tcG9uZW50ICLQodC10YDQstGW0YEg0LbRg9GA0L3QsNC70YMiICLQoNC10ZTRgdGC0YDRg9GUINC60L7QvNCw0L3QtNC4INC5INC/0L7QtNGW0ZcsINGE0L7RgNC80YPRlCDQttGD0YDQvdCw0Lsg0ZYg0LfQstGW0YIg0LXQvdC10YDQs9C+0YHQv9C+0LbQuNCy0LDQvdC90Y8gKFVDLTA0LCBVQy0xMiwgVUMtMTMpIiAiVHlwZVNjcmlwdC3QvNC+0LTRg9C70YwiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBncm91cCAi0KjQsNGAINGW0L3RhNGA0LDRgdGC0YDRg9C60YLRg9GA0LgiIHsKICAgICAgICAgICAgICAgICAgICByZXBvcyA9IGNvbXBvbmVudCAi0KDQtdC/0L7Qt9C40YLQvtGA0ZbRlyBNeVNRTCIgItCg0LXQsNC70ZbQt9GD0Y7RgtGMINCG0KDQtdC/0L7Qt9C40YLQvtGA0ZbQudCf0YDQuNGB0YLRgNC+0ZfQsiwg0IbQoNC10L/QvtC30LjRgtC+0YDRltC50JbRg9GA0L3QsNC70YMg0YLQsCDRgNC10L/QvtC30LjRgtC+0YDRltGXINC60L7RgNC40YHRgtGD0LLQsNGH0ZbQsiwg0LHRg9C00LjQvdC60ZbQsiDRliDRgdGG0LXQvdCw0YDRltGX0LIgKNC/0LDRgtC10YDQvSBSZXBvc2l0b3J5KSIgIlR5cGVPUk0iCiAgICAgICAgICAgICAgICAgICAgaW90QWRhcHRlciA9IGNvbXBvbmVudCAi0JDQtNCw0L/RgtC10YAg0L/Qu9Cw0YLRhNC+0YDQvNC4IElvVCIgItCg0LXQsNC70ZbQt9GD0ZQg0IbQn9C70LDRgtGE0L7RgNC80LBJb1Q6INC/0LXRgNC10LTQsNGUINC60L7QvNCw0L3QtNC4INC5INGA0LXRlNGB0YLRgNCw0YbRltGOOyDQv9GA0LjQudC80LDRlCDRgdC40LPQvdCw0LvQuCDQtNCw0YLRh9C40LrRltCyICjQv9Cw0YLQtdGA0L0gQWRhcHRlcikiICJUeXBlU2NyaXB0LCBIVFRQLdC60LvRltGU0L3Rgiwgd2ViaG9vayIKICAgICAgICAgICAgICAgICAgICBwdXNoQWRhcHRlciA9IGNvbXBvbmVudCAi0JDQtNCw0L/RgtC10YAg0YHQv9C+0LLRltGJ0LXQvdGMIiAi0KDQtdCw0LvRltC30YPRlCDQhtCh0L/QvtCy0ZbRidC10L3QvdGPOiDQv9GD0LHQu9GW0LrRg9GUINC/0L7QtNGW0Y4gwqvQutGA0LjRgtC40YfQvdCwINC/0L7QtNGW0Y/CuyDQsiDQsdGA0L7QutC10YAgKNC/0LDRgtC10YDQvSBBZGFwdGVyKSIgIlR5cGVTY3JpcHQsIGFtcXBsaWIiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZGIgPSBjb250YWluZXIgItCR0LDQt9CwINC00LDQvdC40YUgc21hcnRob21lX2lvdCIgItCi0LDQsdC70LjRhtGWINCb0KAg4oSWIDQ6IHVzZXIsIG93bmVyLCBmYW1pbHlfbWVtYmVyLCBndWVzdCwgaG9tZSwgZGV2aWNlLCBkZXZpY2VfcGVybWlzc2lvbiwgZGV2aWNlX3RlbGVtZXRyeSwgc2NlbmFyaW8sIHNjZW5hcmlvX2FjdGlvbiwgZXZlbnRfbG9nIiAiTXlTUUwgOCIgIkRhdGFiYXNlIgogICAgICAgICAgICBicm9rZXIgPSBjb250YWluZXIgItCR0YDQvtC60LXRgCDQv9C+0LTRltC5IiAi0KfQtdGA0LPQsCDCq9C60YDQuNGC0LjRh9C90ZYg0L/QvtC00ZbRl8K7INC3INC/0ZbQtNGC0LLQtdGA0LTQttC10L3QvdGP0Lwg0L7QsdGA0L7QsdC60Lgg0Lkg0L/QvtCy0YLQvtGA0L3QvtGOINC00L7RgdGC0LDQstC60L7RjiIgIlJhYmJpdE1RIiAiUXVldWUiCiAgICAgICAgICAgIHdvcmtlciA9IGNvbnRhaW5lciAi0J7QsdGA0L7QsdC90LjQuiDRgdC/0L7QstGW0YnQtdC90YwiICLQndCw0LTRgdC40LvQsNGUIHB1c2gt0YHQv9C+0LLRltGJ0LXQvdC90Y8g0Lcg0L7QtNC90LjQvCDQv9C+0LLRgtC+0YDQvtC8LCDQv9C10YDQtdC00LDRlCDRgtGA0LjQstC+0LPRgyDQvtGF0L7RgNC+0L3QvdGW0Lkg0LrQvtC80L/QsNC90ZbRlywg0LfQsNC/0LjRgdGD0ZQg0ZbQvdGG0LjQtNC10L3RgiIgIlR5cGVTY3JpcHQsIE5vZGUuanMgKNGE0L7QvdC+0LLQuNC5INC/0YDQvtGG0LXRgSkiCiAgICAgICAgfQoKICAgICAgICAvLyDQoNGW0LLQtdC90YwgMSAtINGB0LjRgdGC0LXQvNC90LjQuSDQutC+0L3RgtC10LrRgdGCICjQsdC10Lcg0YLQtdGF0L3QvtC70L7Qs9GW0LkpCiAgICAgICAgb3duZXIgLT4gc2htICLQmtC10YDRg9GUINC/0YDQuNGB0YLRgNC+0Y/QvNC4LCDRgNC10LbQuNC80L7QvCwg0YHRhtC10L3QsNGA0ZbRj9C80Lgg0Lkg0LPQvtGB0YLRjNC+0LLQuNC8INC00L7RgdGC0YPQv9C+0Lw7INC/0LXRgNC10LPQu9GP0LTQsNGUINC20YPRgNC90LDQuyIKICAgICAgICBtZW1iZXIgLT4gc2htICLQn9C10YDQtdCz0LvRj9C00LDRlCDRgdGC0LDQvSDRliDQutC10YDRg9GUINC00L7Qt9Cy0L7Qu9C10L3QuNC80Lgg0L/RgNC40YHRgtGA0L7Rj9C80LgiCiAgICAgICAgZ3Vlc3QgLT4gc2htICLQmtC10YDRg9GUINC00L7Qt9Cy0L7Qu9C10L3QuNC80Lgg0L/RgNC40YHRgtGA0L7Rj9C80Lgg0L/RgNC+0YLRj9Cz0L7QvCDQv9C10YDRltC+0LTRgyDQtNC+0YHRgtGD0L/RgyIKICAgICAgICBzdXBwb3J0IC0+IHNobSAi0J/QtdGA0LXQs9C70Y/QtNCw0ZQg0LbRg9GA0L3QsNC7INC/0L7QtNGW0Lkg0LTQu9GPINC00ZbQsNCz0L3QvtGB0YLQuNC60LgiCiAgICAgICAgc2htIC0+IGlvdCAi0J/QtdGA0LXQtNCw0ZQg0LrQvtC80LDQvdC00Lgg0L/RgNC40YHRgtGA0L7Rj9C8INGWINGA0LXRlNGB0YLRgNGD0ZQg0L3QvtCy0ZYg0L/RgNC40YHRgtGA0L7RlyIKICAgICAgICBpb3QgLT4gc2htICLQn9C10YDQtdC00LDRlCDRgdGC0LDQvSDQv9GA0LjRgdGC0YDQvtGX0LIg0ZYg0YHQuNCz0L3QsNC70Lgg0LTQsNGC0YfQuNC60ZbQsiIKICAgICAgICBzaG0gLT4gcHVzaCAi0J3QsNC00YHQuNC70LDRlCDRgdC/0L7QstGW0YnQtdC90L3RjyDQv9GA0L4g0LrRgNC40YLQuNGH0L3RliDQv9C+0LTRltGXIgogICAgICAgIHB1c2ggLT4gb3duZXIgItCU0L7RgdGC0LDQstC70Y/RlCBwdXNoLdGB0L/QvtCy0ZbRidC10L3QvdGPIgogICAgICAgIHB1c2ggLT4gbWVtYmVyICLQlNC+0YHRgtCw0LLQu9GP0ZQgcHVzaC3RgdC/0L7QstGW0YnQtdC90L3RjyIKICAgICAgICBzaG0gLT4gc2VjdXJpdHkgItCf0LXRgNC10LTQsNGUINGB0LjQs9C90LDQuyDRgtGA0LjQstC+0LPQuCDQsiDRgNC10LbQuNC80ZYgwqvQntGF0L7RgNC+0L3QsMK7IgoKICAgICAgICAvLyDQoNGW0LLQtdC90YwgMiAtINC60L7QvdGC0LXQudC90LXRgNC4CiAgICAgICAgb3duZXIgLT4gbW9iaWxlICLQmtC10YDRg9GUINCx0YPQtNC40L3QutC+0Lwg0ZYg0L/RgNC40YHRgtGA0L7Rj9C80LgiCiAgICAgICAgbWVtYmVyIC0+IG1vYmlsZSAi0JrQtdGA0YPRlCDQtNC+0LfQstC+0LvQtdC90LjQvNC4INC/0YDQuNGB0YLRgNC+0Y/QvNC4IgogICAgICAgIGd1ZXN0IC0+IG1vYmlsZSAi0JrQtdGA0YPRlCDQtNC+0LfQstC+0LvQtdC90LjQvNC4INC/0YDQuNGB0YLRgNC+0Y/QvNC4IgogICAgICAgIHN1cHBvcnQgLT4gY29uc29sZSAi0J/QtdGA0LXQs9C70Y/QtNCw0ZQg0LbRg9GA0L3QsNC7INC/0L7QtNGW0LkiICJIVFRQUyIKICAgICAgICBtb2JpbGUgLT4gYXBpICLQktC40LrQu9C40LrQsNGUIEFQSSDQtyDRgtC+0LrQtdC90L7QvCDQtNC+0YHRgtGD0L/Rgywg0L7RgtGA0LjQvNGD0ZQg0L7QvdC+0LLQu9C10L3QvdGPINGB0YLQsNC90YMiICJKU09OL0hUVFBTLCBXU1MiCiAgICAgICAgY29uc29sZSAtPiBhcGkgItCX0LDQv9C40YLRg9GUINC20YPRgNC90LDQuyDQv9C+0LTRltC5IiAiSlNPTi9IVFRQUyIKICAgICAgICBtb2JpbGUgLT4gaW90ICLQktGW0LTRgtCy0L7RgNGO0ZQg0LLRltC00LXQvtC/0L7RgtGW0Log0LrQsNC80LXRgNC4INC30LAg0L/QvtGB0LjQu9Cw0L3QvdGP0Lwg0LLRltC0IEFQSSIgIkhMUy9IVFRQUyIKICAgICAgICBhcGkgLT4gaW90ICLQn9C10YDQtdC00LDRlCDQutC+0LzQsNC90LTQuCDQuSDRgNC10ZTRgdGC0YDRg9GUINC/0YDQuNGB0YLRgNC+0ZciICJKU09OL0hUVFBTIChSRVNUKSIKICAgICAgICBpb3QgLT4gYXBpICLQn9C10YDQtdC00LDRlCDRgdGC0LDQvSDQv9GA0LjRgdGC0YDQvtGX0LIg0ZYg0YHQuNCz0L3QsNC70Lgg0LTQsNGC0YfQuNC60ZbQsiIgIkpTT04vSFRUUFMgKHdlYmhvb2spIgogICAgICAgIGFwaSAtPiBkYiAi0KfQuNGC0LDRlCDQuSDQt9Cw0L/QuNGB0YPRlCDQtNCw0L3RliIgIlNRTC9UQ1AsIFRMUyIKICAgICAgICBhcGkgLT4gYnJva2VyICLQn9GD0LHQu9GW0LrRg9GUINC60YDQuNGC0LjRh9C90ZYg0L/QvtC00ZbRlyIgIkFNUVAiICJBc3luYyIKICAgICAgICB3b3JrZXIgLT4gYnJva2VyICLQntGC0YDQuNC80YPRlCDQutGA0LjRgtC40YfQvdGWINC/0L7QtNGW0ZciICJBTVFQIiAiQXN5bmMiCiAgICAgICAgd29ya2VyIC0+IHB1c2ggItCd0LDQtNGB0LjQu9Cw0ZQg0YHQv9C+0LLRltGJ0LXQvdC90Y8g0Lkg0L/QtdGA0LXQstGW0YDRj9GUINGB0YLQsNGC0YPRgSDQtNC+0YHRgtCw0LLQutC4IiAiSlNPTi9IVFRQUyIKICAgICAgICB3b3JrZXIgLT4gc2VjdXJpdHkgItCf0LXRgNC10LTQsNGUINGB0LjQs9C90LDQuyDRgtGA0LjQstC+0LPQuCIgIkpTT04vSFRUUFMiCiAgICAgICAgd29ya2VyIC0+IGRiICLQl9Cw0L/QuNGB0YPRlCDRltC90YbQuNC00LXQvdGCINGW0Lcg0YDQtdC30YPQu9GM0YLQsNGC0L7QvCDQtNC+0YHRgtCw0LLQutC4IiAiU1FML1RDUCwgVExTIgogICAgICAgIHB1c2ggLT4gbW9iaWxlICLQlNC+0YHRgtCw0LLQu9GP0ZQgcHVzaC3RgdC/0L7QstGW0YnQtdC90L3RjyIgIkFQTnMgLyBGQ00iCgogICAgICAgIC8vINCg0ZbQstC10L3RjCAzIC0g0LrQvtC80L/QvtC90LXQvdGC0LggU21hcnRIb21lIEFQSQogICAgICAgIG1vYmlsZSAtPiBhdXRoRmlsdGVyICLQndCw0LTRgdC40LvQsNGUINC30LDQv9C40YLQuCDQtyDRgtC+0LrQtdC90L7QvCDQtNC+0YHRgtGD0L/RgyIgIkpTT04vSFRUUFMsIFdTUyIKICAgICAgICBjb25zb2xlIC0+IGF1dGhGaWx0ZXIgItCd0LDQtNGB0LjQu9Cw0ZQg0LfQsNC/0LjRgtC4INC20YPRgNC90LDQu9GDIiAiSlNPTi9IVFRQUyIKICAgICAgICBhdXRoRmlsdGVyIC0+IGFjY2Vzc1N2YyAi0JDQstGC0LXQvdGC0LjRhNGW0LrRg9GUINC60L7RgNC40YHRgtGD0LLQsNGH0LAiCiAgICAgICAgYXV0aEZpbHRlciAtPiBkZXZpY2VDdGwgItCf0LXRgNC10LTQsNGUINC30LDQv9C40YIiCiAgICAgICAgYXV0aEZpbHRlciAtPiBob21lQ3RsICLQn9C10YDQtdC00LDRlCDQt9Cw0L/QuNGCIgogICAgICAgIGF1dGhGaWx0ZXIgLT4gbG9nQ3RsICLQn9C10YDQtdC00LDRlCDQt9Cw0L/QuNGCIgogICAgICAgIGRldmljZUN0bCAtPiBkZXZpY2VNZ3IgItCS0LjQutC70LjQutCw0ZQg0YHRhtC10L3QsNGA0ZbQuSDQv9GA0LXRhtC10LTQtdC90YLQsCIKICAgICAgICBob21lQ3RsIC0+IGhvbWVTdmMgItCX0LzRltC90Y7RlCDRgNC10LbQuNC8LCDQt9Cx0LXRgNGW0LPQsNGUINGB0YbQtdC90LDRgNGW0LkiCiAgICAgICAgaG9tZUN0bCAtPiBhY2Nlc3NTdmMgItCd0LDQtNCw0ZQg0LPQvtGB0YLRjNC+0LLQuNC5INC00L7RgdGC0YPQvyIKICAgICAgICBsb2dDdGwgLT4gam91cm5hbFN2YyAi0JfQsNC/0LjRgtGD0ZQg0LbRg9GA0L3QsNC7INGWINC30LLRltGCIgogICAgICAgIGRldmljZU1nciAtPiBhY2Nlc3NTdmMgItCf0LXRgNC10LLRltGA0Y/RlCDQv9GA0LDQstC+INC60LXRgNGD0LLQsNC90L3RjyAoVUMtMDUpIgogICAgICAgIGRldmljZU1nciAtPiByZXBvcyAi0KfQuNGC0LDRlCDQuSDQt9Cx0LXRgNGW0LPQsNGUINC/0YDQuNGB0YLRgNC+0Zcg0YLQsCDQv9C+0LrQsNC30LDQvdC90Y8iCiAgICAgICAgZGV2aWNlTWdyIC0+IGlvdEFkYXB0ZXIgItCf0LXRgNC10LTQsNGUINC60L7QvNCw0L3QtNGDINC/0YDQuNGB0YLRgNC+0Y4iCiAgICAgICAgZGV2aWNlTWdyIC0+IGpvdXJuYWxTdmMgItCg0LXRlNGB0YLRgNGD0ZQg0LrQvtC80LDQvdC00YMiICIiICJBc3luYyIKICAgICAgICBob21lU3ZjIC0+IGRldmljZU1nciAi0JLQuNC60L7QvdGD0ZQg0LTRltGXINGB0YbQtdC90LDRgNGW0Y4iCiAgICAgICAgaG9tZVN2YyAtPiByZXBvcyAi0JfQsdC10YDRltCz0LDRlCDRgNC10LbQuNC8INGWINGB0YbQtdC90LDRgNGW0ZciCiAgICAgICAgYWNjZXNzU3ZjIC0+IHJlcG9zICLQp9C40YLQsNGUINC+0LHQu9GW0LrQvtCy0ZYg0LfQsNC/0LjRgdC4INC5INC00L7Qt9Cy0L7Qu9C4IgogICAgICAgIHNlY3VyaXR5SGFuZGxlciAtPiByZXBvcyAi0KfQuNGC0LDRlCDQv9GA0LjRgdGC0YDRltC5INGWINCx0YPQtNC40L3QvtC6LCDQt9Cx0LXRgNGW0LPQsNGUINGB0YLQsNC9IgogICAgICAgIHNlY3VyaXR5SGFuZGxlciAtPiBob21lU3ZjICLQn9C10YDQtdC00LDRlCDQv9C+0LTRltGOLdGC0YDQuNCz0LXRgCDRgdGG0LXQvdCw0YDRltGOIgogICAgICAgIHNlY3VyaXR5SGFuZGxlciAtPiBwdXNoQWRhcHRlciAi0J/QtdGA0LXQtNCw0ZQg0L/QvtC00ZbRjiDQtNC70Y8g0YHQv9C+0LLRltGJ0LXQvdC90Y8iCiAgICAgICAgam91cm5hbFN2YyAtPiByZXBvcyAi0JfQsdC10YDRltCz0LDRlCDQuSDRh9C40YLQsNGUINC30LDQv9C40YHQuCDQttGD0YDQvdCw0LvRgyIKICAgICAgICBpb3RBZGFwdGVyIC0+IHNlY3VyaXR5SGFuZGxlciAi0J/QtdGA0LXQtNCw0ZQg0YHQuNCz0L3QsNC7INC00LDRgtGH0LjQutCwIiAiIiAiQXN5bmMiCiAgICAgICAgaW90QWRhcHRlciAtPiBpb3QgItCf0LXRgNC10LTQsNGUINC60L7QvNCw0L3QtNC4INC5INGA0LXRlNGB0YLRgNCw0YbRltGOIiAiSlNPTi9IVFRQUyAoUkVTVCkiCiAgICAgICAgaW90IC0+IGlvdEFkYXB0ZXIgItCf0LXRgNC10LTQsNGUINGB0YLQsNC9INGWINGB0LjQs9C90LDQu9C4INC00LDRgtGH0LjQutGW0LIiICJKU09OL0hUVFBTICh3ZWJob29rKSIKICAgICAgICByZXBvcyAtPiBkYiAi0KfQuNGC0LDRlCDQuSDQt9Cw0L/QuNGB0YPRlCDQtNCw0L3RliIgIlNRTC9UQ1AsIFRMUyIKICAgICAgICBwdXNoQWRhcHRlciAtPiBicm9rZXIgItCf0YPQsdC70ZbQutGD0ZQg0L/QvtC00ZbRjiIgIkFNUVAiICJBc3luYyIKCiAgICAgICAgLy8g0KDQvtC30LPQvtGA0YLQsNC90L3RjwogICAgICAgIHByb2QgPSBkZXBsb3ltZW50RW52aXJvbm1lbnQgIlByb2R1Y3Rpb24iIHsKICAgICAgICAgICAgZGVwbG95bWVudE5vZGUgItCh0LzQsNGA0YLRhNC+0L0g0LzQtdGI0LrQsNC90YbRjyIgIiIgImlPUyDQsNCx0L4gQW5kcm9pZCIgewogICAgICAgICAgICAgICAgbW9iaWxlSW5zdCA9IGNvbnRhaW5lckluc3RhbmNlIG1vYmlsZQogICAgICAgICAgICB9CiAgICAgICAgICAgIGRlcGxveW1lbnROb2RlICLQn9CaINGE0LDRhdGW0LLRhtGPINC/0ZbQtNGC0YDQuNC80LrQuCIgIiIgItCS0LXQsS3QsdGA0LDRg9C30LXRgCIgewogICAgICAgICAgICAgICAgY29uc29sZUluc3QgPSBjb250YWluZXJJbnN0YW5jZSBjb25zb2xlCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZGVwbG95bWVudE5vZGUgIkFtYXpvbiBXZWIgU2VydmljZXMiICIiICLQoNC10LPRltC+0L0gZXUtY2VudHJhbC0xICjQpNGA0LDQvdC60YTRg9GA0YIpIiB7CiAgICAgICAgICAgICAgICBkZXBsb3ltZW50Tm9kZSAi0KHQtdGA0LLQtdGAINC30LDRgdGC0L7RgdGD0L3QutGW0LIiICIiICJBbWF6b24gRUMyLCBVYnVudHUgU2VydmVyIDI0LjA0IExUUywgRG9ja2VyIEVuZ2luZSIgewogICAgICAgICAgICAgICAgICAgIHByb3h5ID0gaW5mcmFzdHJ1Y3R1cmVOb2RlICLQl9Cy0L7RgNC+0YLQvdC40Lkg0L/RgNC+0LrRgdGWIiAi0JfQsNCy0LXRgNGI0YPRlCBUTFMgMS4yKywg0YDQvtC30LTQsNGUINGB0YLQsNGC0LjRh9C90ZYg0YTQsNC50LvQuCDQutC+0L3RgdC+0LvRliwg0LzQsNGA0YjRgNGD0YLQuNC30YPRlCAvYXBpLCAvd3Mg0ZYgd2ViaG9vayIgIm5naW54IgogICAgICAgICAgICAgICAgICAgIGFwaUluc3QgPSBjb250YWluZXJJbnN0YW5jZSBhcGkKICAgICAgICAgICAgICAgICAgICBicm9rZXJJbnN0ID0gY29udGFpbmVySW5zdGFuY2UgYnJva2VyCiAgICAgICAgICAgICAgICAgICAgd29ya2VySW5zdCA9IGNvbnRhaW5lckluc3RhbmNlIHdvcmtlcgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgZGVwbG95bWVudE5vZGUgItCa0LXRgNC+0LLQsNC90LAg0KHQmtCR0JQiICIiICJBbWF6b24gUkRTIGZvciBNeVNRTCA4LjAsIE11bHRpLUFaIiB7CiAgICAgICAgICAgICAgICAgICAgZGJJbnN0ID0gY29udGFpbmVySW5zdGFuY2UgZGIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBtb2JpbGVJbnN0IC0+IHByb3h5ICLQndCw0LTRgdC40LvQsNGUINC30LDQv9C40YLQuCDQtNC+IEFQSSDQuSDQv9GW0LTRgtGA0LjQvNGD0ZQgV2ViU29ja2V0LdC3J9GU0LTQvdCw0L3QvdGPIiAiSFRUUFMvV1NTLCDQv9C+0YDRgiA0NDMiCiAgICAgICAgY29uc29sZUluc3QgLT4gcHJveHkgItCX0LDQstCw0L3RgtCw0LbRg9GUINC60L7QvdGB0L7Qu9GMINGWINC90LDQtNGB0LjQu9Cw0ZQg0LfQsNC/0LjRgtC4IiAiSFRUUFMsINC/0L7RgNGCIDQ0MyIKICAgICAgICBwcm94eSAtPiBhcGlJbnN0ICLQn9C10YDQtdC00LDRlCDQt9Cw0L/QuNGC0Lgg0LTQviBBUEkiICJIVFRQLCDQv9C+0YDRgiAzMDAwIgogICAgfQoKICAgIHZpZXdzIHsKICAgICAgICBzeXN0ZW1Db250ZXh0IHNobSAiQ29udGV4dCIgItCU0ZbQsNCz0YDQsNC80LAg0YHQuNGB0YLQtdC80L3QvtCz0L4g0LrQvtC90YLQtdC60YHRgtGDIFNtYXJ0SG9tZSBJb1QgTVMiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbnRhaW5lciBzaG0gIkNvbnRhaW5lcnMiICLQlNGW0LDQs9GA0LDQvNCwINC60L7QvdGC0LXQudC90LXRgNGW0LIgU21hcnRIb21lIElvVCBNUyIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICAgICAgLy8g0LfQsifRj9C30LrQuCDQv9C+0LrQsNC30LDQvdC+INC90LAg0LTRltCw0LPRgNCw0LzRliDQutC+0L3RgtC10LrRgdGC0YMKICAgICAgICAgICAgZXhjbHVkZSByZWxhdGlvbnNoaXA9PXB1c2gtPm93bmVyCiAgICAgICAgICAgIGV4Y2x1ZGUgcmVsYXRpb25zaGlwPT1wdXNoLT5tZW1iZXIKICAgICAgICAgICAgYXV0b0xheW91dCBsciAyNTAgMTUwCiAgICAgICAgfQoKICAgICAgICBjb21wb25lbnQgYXBpICJDb21wb25lbnRzIiAi0JTRltCw0LPRgNCw0LzQsCDQutC+0LzQv9C+0L3QtdC90YLRltCyINC60L7QvdGC0LXQudC90LXRgNCwIFNtYXJ0SG9tZSBBUEkiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIC8vINC30LIn0Y/Qt9C+0Log0L/QvtC60LDQt9Cw0L3QviDQvdCwINC00ZbQsNCz0YDQsNC80ZYg0LrQvtC90YLQtdC50L3QtdGA0ZbQsgogICAgICAgICAgICBleGNsdWRlIHJlbGF0aW9uc2hpcD09bW9iaWxlLT5pb3QKICAgICAgICAgICAgYXV0b0xheW91dCBsciAyMDAgMTIwCiAgICAgICAgfQoKICAgICAgICBkeW5hbWljIHNobSAiVUMxMCIgItCU0LjQvdCw0LzRltGH0L3QsCDQtNGW0LDQs9GA0LDQvNCwIFVDLTEwIMKr0J7RgtGA0LjQvNCw0YLQuCDRgdC/0L7QstGW0YnQtdC90L3RjyDQv9GA0L4g0LrRgNC40YLQuNGH0L3RgyDQv9C+0LTRltGOwrsiIHsKICAgICAgICAgICAgaW90IC0+IGFwaSAi0J/QtdGA0LXQtNCw0ZQg0YHQuNCz0L3QsNC7INGB0L/RgNCw0YbRjtCy0LDQvdC90Y8g0LTQsNGC0YfQuNC60LAiCiAgICAgICAgICAgIGFwaSAtPiBkYiAi0KfQuNGC0LDRlCDQv9GA0LjRgdGC0YDRltC5INC30LAg0LfQvtCy0L3RltGI0L3RltC8INGW0LTQtdC90YLQuNGE0ZbQutCw0YLQvtGA0L7QvCwg0YDQtdC20LjQvCDQsdGD0LTQuNC90LrRgyDQuSDQsNC00YDQtdGB0LDRgtGW0LIiCiAgICAgICAgICAgIGFwaSAtPiBicm9rZXIgItCf0YPQsdC70ZbQutGD0ZQg0L/QvtC00ZbRjiDCq9C60YDQuNGC0LjRh9C90LAg0L/QvtC00ZbRj8K7INC3INCw0LTRgNC10YHQsNGC0LDQvNC4IgogICAgICAgICAgICB3b3JrZXIgLT4gYnJva2VyICLQntGC0YDQuNC80YPRlCDQv9C+0LTRltGOIgogICAgICAgICAgICB3b3JrZXIgLT4gcHVzaCAi0J3QsNC00YHQuNC70LDRlCBwdXNoLdGB0L/QvtCy0ZbRidC10L3QvdGPINC5INC/0LXRgNC10LLRltGA0Y/RlCDRgdGC0LDRgtGD0YEg0LTQvtGB0YLQsNCy0LrQuCAo0LTQviDQtNCy0L7RhSDRgdC/0YDQvtCxKSIKICAgICAgICAgICAgcHVzaCAtPiBtb2JpbGUgItCU0L7RgdGC0LDQstC70Y/RlCBwdXNoLdGB0L/QvtCy0ZbRidC10L3QvdGPINC80LXRiNC60LDQvdGG0Y4iCiAgICAgICAgICAgIHdvcmtlciAtPiBzZWN1cml0eSAi0J/QtdGA0LXQtNCw0ZQg0YHQuNCz0L3QsNC7INGC0YDQuNCy0L7Qs9C4ICjRgNC10LbQuNC8IMKr0J7RhdC+0YDQvtC90LDCuywg0L7RhdC+0YDQvtC90L3QuNC5INC00LDRgtGH0LjQuikiCiAgICAgICAgICAgIHdvcmtlciAtPiBkYiAi0JfQsNC/0LjRgdGD0ZQg0ZbQvdGG0LjQtNC10L3RgiDQt9GWINGB0YLQsNGC0YPRgdCw0LzQuCDQtNC+0YHRgtCw0LLQutC4INC5INGC0YDQuNCy0L7Qs9C4IgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBkZXBsb3ltZW50IHNobSBwcm9kICJEZXBsb3ltZW50IiAi0JTRltCw0LPRgNCw0LzQsCDRgNC+0LfQs9C+0YDRgtCw0L3QvdGPLCDRgdC10YDQtdC00L7QstC40YnQtSBQcm9kdWN0aW9uIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICAvLyDQt9Cw0L/QuNGC0Lgg0LLRltC0INC60LvRltGU0L3RgtGW0LIg0L/RgNC+0YXQvtC00Y/RgtGMINGH0LXRgNC10Lcg0LfQstC+0YDQvtGC0L3QuNC5INC/0YDQvtC60YHRlgogICAgICAgICAgICBleGNsdWRlIHJlbGF0aW9uc2hpcD09bW9iaWxlSW5zdC0+YXBpSW5zdAogICAgICAgICAgICBleGNsdWRlIHJlbGF0aW9uc2hpcD09Y29uc29sZUluc3QtPmFwaUluc3QKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgc3R5bGVzIHsKICAgICAgICAgICAgZWxlbWVudCAiRWxlbWVudCIgewogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlBlcnNvbiIgewogICAgICAgICAgICAgICAgc2hhcGUgUGVyc29uCiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMwODQyN2IKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTb2Z0d2FyZSBTeXN0ZW0iIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzQzOGRkNQogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkV4dGVybmFsIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICM4YjhiOGIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJDb250YWluZXIiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzQzOGRkNQogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIk1vYmlsZSIgewogICAgICAgICAgICAgICAgc2hhcGUgTW9iaWxlRGV2aWNlUG9ydHJhaXQKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJCcm93c2VyIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBXZWJCcm93c2VyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiRGF0YWJhc2UiIHsKICAgICAgICAgICAgICAgIHNoYXBlIEN5bGluZGVyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiUXVldWUiIHsKICAgICAgICAgICAgICAgIHNoYXBlIFBpcGUKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJDb21wb25lbnQiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2I3ZDZmNAogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkRlcGxveW1lbnQgTm9kZSIgewogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkluZnJhc3RydWN0dXJlIE5vZGUiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2U1ZTVlNQogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICB9CiAgICAgICAgICAgIHJlbGF0aW9uc2hpcCAiUmVsYXRpb25zaGlwIiB7CiAgICAgICAgICAgICAgICBzdHlsZSBkYXNoZWQKICAgICAgICAgICAgfQogICAgICAgICAgICByZWxhdGlvbnNoaXAgIkFzeW5jIiB7CiAgICAgICAgICAgICAgICBzdHlsZSBkb3R0ZWQKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KCn0=",
+    "structurizr.inspection.info" : "0",
+    "structurizr.inspection.ignore" : "0",
+    "structurizr.inspection.warning" : "0"
+  },
+  "views" : {
+    "componentViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 120,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 200,
+        "vertices" : true
+      },
+      "containerId" : "11",
+      "description" : "Діаграма компонентів контейнера SmartHome API",
+      "elements" : [ {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "9",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "10",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "12",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "13",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "14",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "15",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "16",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "17",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "18",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "19",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "20",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "21",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "22",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "23",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "24",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "25",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Components",
+      "name" : "Component View: SmartHome IoT MS - SmartHome API",
+      "order" : 3,
+      "relationships" : [ {
+        "id" : "53"
+      }, {
+        "id" : "54"
+      }, {
+        "id" : "55"
+      }, {
+        "id" : "56"
+      }, {
+        "id" : "57"
+      }, {
+        "id" : "58"
+      }, {
+        "id" : "59"
+      }, {
+        "id" : "60"
+      }, {
+        "id" : "61"
+      }, {
+        "id" : "62"
+      }, {
+        "id" : "63"
+      }, {
+        "id" : "64"
+      }, {
+        "id" : "65"
+      }, {
+        "id" : "66"
+      }, {
+        "id" : "67"
+      }, {
+        "id" : "68"
+      }, {
+        "id" : "69"
+      }, {
+        "id" : "70"
+      }, {
+        "id" : "71"
+      }, {
+        "id" : "72"
+      }, {
+        "id" : "73"
+      }, {
+        "id" : "74"
+      }, {
+        "id" : "75"
+      }, {
+        "id" : "76"
+      }, {
+        "id" : "77"
+      }, {
+        "id" : "78"
+      } ]
+    } ],
+    "configuration" : {
+      "styles" : {
+        "elements" : [ {
+          "shape" : "WebBrowser",
+          "tag" : "Browser"
+        }, {
+          "background" : "#b7d6f4",
+          "color" : "#000000",
+          "tag" : "Component"
+        }, {
+          "background" : "#438dd5",
+          "tag" : "Container"
+        }, {
+          "shape" : "Cylinder",
+          "tag" : "Database"
+        }, {
+          "color" : "#000000",
+          "tag" : "Deployment Node"
+        }, {
+          "color" : "#ffffff",
+          "tag" : "Element"
+        }, {
+          "background" : "#8b8b8b",
+          "tag" : "External"
+        }, {
+          "background" : "#e5e5e5",
+          "color" : "#000000",
+          "tag" : "Infrastructure Node"
+        }, {
+          "shape" : "MobileDevicePortrait",
+          "tag" : "Mobile"
+        }, {
+          "background" : "#08427b",
+          "shape" : "Person",
+          "tag" : "Person"
+        }, {
+          "shape" : "Pipe",
+          "tag" : "Queue"
+        }, {
+          "background" : "#438dd5",
+          "tag" : "Software System"
+        } ],
+        "relationships" : [ {
+          "style" : "Dotted",
+          "tag" : "Async"
+        }, {
+          "style" : "Dashed",
+          "tag" : "Relationship"
+        } ]
+      },
+      "terminology" : { }
+    },
+    "containerViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 150,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 250,
+        "vertices" : true
+      },
+      "description" : "Діаграма контейнерів SmartHome IoT MS",
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "9",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "10",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "11",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "24",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "25",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "26",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalSoftwareSystemBoundariesVisible" : false,
+      "key" : "Containers",
+      "name" : "Container View: SmartHome IoT MS",
+      "order" : 2,
+      "relationships" : [ {
+        "id" : "37"
+      }, {
+        "id" : "38"
+      }, {
+        "id" : "39"
+      }, {
+        "id" : "40"
+      }, {
+        "id" : "41"
+      }, {
+        "id" : "42"
+      }, {
+        "id" : "43"
+      }, {
+        "id" : "44"
+      }, {
+        "id" : "45"
+      }, {
+        "id" : "46"
+      }, {
+        "id" : "47"
+      }, {
+        "id" : "48"
+      }, {
+        "id" : "49"
+      }, {
+        "id" : "50"
+      }, {
+        "id" : "51"
+      }, {
+        "id" : "52"
+      } ],
+      "softwareSystemId" : "8"
+    } ],
+    "deploymentViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "description" : "Діаграма розгортання, середовище Production",
+      "elements" : [ {
+        "id" : "79",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "80",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "81",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "82",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "83",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "84",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "85",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "86",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "89",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "91",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "93",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "94",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "environment" : "Production",
+      "key" : "Deployment",
+      "name" : "Deployment View: SmartHome IoT MS - Production",
+      "order" : 5,
+      "relationships" : [ {
+        "id" : "90"
+      }, {
+        "id" : "92"
+      }, {
+        "id" : "95"
+      }, {
+        "id" : "96"
+      }, {
+        "id" : "97"
+      }, {
+        "id" : "98"
+      }, {
+        "id" : "99"
+      } ],
+      "softwareSystemId" : "8"
+    } ],
+    "dynamicViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "description" : "Динамічна діаграма UC-10 «Отримати сповіщення про критичну подію»",
+      "elementId" : "8",
+      "elements" : [ {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "9",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "11",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "24",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "25",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "26",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalBoundariesVisible" : false,
+      "key" : "UC10",
+      "name" : "Dynamic View: SmartHome IoT MS",
+      "order" : 4,
+      "relationships" : [ {
+        "description" : "Передає сигнал спрацювання датчика",
+        "id" : "45",
+        "order" : "1",
+        "response" : false
+      }, {
+        "description" : "Читає пристрій за зовнішнім ідентифікатором, режим будинку й адресатів",
+        "id" : "46",
+        "order" : "2",
+        "response" : false
+      }, {
+        "description" : "Публікує подію «критична подія» з адресатами",
+        "id" : "47",
+        "order" : "3",
+        "response" : false
+      }, {
+        "description" : "Отримує подію",
+        "id" : "48",
+        "order" : "4",
+        "response" : false
+      }, {
+        "description" : "Надсилає push-сповіщення й перевіряє статус доставки (до двох спроб)",
+        "id" : "49",
+        "order" : "5",
+        "response" : false
+      }, {
+        "description" : "Доставляє push-сповіщення мешканцю",
+        "id" : "52",
+        "order" : "6",
+        "response" : false
+      }, {
+        "description" : "Передає сигнал тривоги (режим «Охорона», охоронний датчик)",
+        "id" : "50",
+        "order" : "7",
+        "response" : false
+      }, {
+        "description" : "Записує інцидент зі статусами доставки й тривоги",
+        "id" : "51",
+        "order" : "8",
+        "response" : false
+      } ]
+    } ],
+    "systemContextViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "description" : "Діаграма системного контексту SmartHome IoT MS",
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "8",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "enterpriseBoundaryVisible" : true,
+      "key" : "Context",
+      "name" : "System Context View: SmartHome IoT MS",
+      "order" : 1,
+      "relationships" : [ {
+        "id" : "27"
+      }, {
+        "id" : "28"
+      }, {
+        "id" : "29"
+      }, {
+        "id" : "30"
+      }, {
+        "id" : "31"
+      }, {
+        "id" : "32"
+      }, {
+        "id" : "33"
+      }, {
+        "id" : "34"
+      }, {
+        "id" : "35"
+      }, {
+        "id" : "36"
+      } ],
+      "softwareSystemId" : "8"
+    } ]
+  }
+}
